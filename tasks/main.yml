@@ -1,15 +1,17 @@
 ---
-- name: Remove externally managed from Debian 12
-  ansible.builtin.import_tasks: debian12.yml
-  when:
-    - ansible_facts['os_family'] == "Debian"
-
 - name: Ensure Pip is installed.
   ansible.builtin.package:
     name:
       - "{{ pip_package }}"
       - python3-packaging
     state: present
+
+# Installing pip can upgrade libpython3.x-stdlib, which ships EXTERNALLY-MANAGED
+# and would restore it, so remove the marker only after the package install.
+- name: Remove externally managed from Debian 12
+  ansible.builtin.import_tasks: debian12.yml
+  when:
+    - ansible_facts['os_family'] == "Debian"
 
 - name: Ensure pip_install_packages are installed.
   ansible.builtin.pip:
